@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.app.api.auth import router as auth_router
 from backend.app.api.restaurants import router as restaurants_router
 from backend.app.api.commerce import router as commerce_router
+from backend.app.api.chat import router as chat_router
 
 from backend.app.core.database import engine
 
@@ -57,3 +58,4 @@ def health_check():
 app.include_router(auth_router)
 app.include_router(restaurants_router)
 app.include_router(commerce_router)
+app.include_router(chat_router)
