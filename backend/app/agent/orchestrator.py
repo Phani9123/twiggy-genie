@@ -1,4 +1,3 @@
-
 import json
 import time
 
@@ -110,7 +109,12 @@ async def run_agent(
     token: str,
     message: str,
     profile: dict,
+    on_event=None,
 ):
+
+    async def emit(event):
+        if on_event is not None:
+            await on_event(event)
 
     started = time.perf_counter()
 
@@ -152,6 +156,12 @@ async def run_agent(
 
                 arguments = arguments or {}
 
+                await emit({
+                    "type": "tool_start",
+                    "tool": name,
+                    "arguments": sanitize(arguments),
+                })
+
                 begin = time.perf_counter()
 
                 result = await execute_tool(
@@ -160,7 +170,7 @@ async def run_agent(
                     arguments,
                 )
 
-                trace.append({
+                entry = {
                     "tool": name,
                     "arguments": sanitize(arguments),
                     "result": sanitize(result),
@@ -168,9 +178,15 @@ async def run_agent(
                         result.get("success") is not False
                     ),
                     "duration_ms": round(
-                        (time.perf_counter() - begin)
-                        * 1000
+                        (time.perf_counter() - begin) * 1000
                     ),
+                }
+
+                trace.append(entry)
+
+                await emit({
+                    "type": "tool_result",
+                    "trace": entry,
                 })
 
                 return result

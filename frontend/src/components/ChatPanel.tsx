@@ -1,15 +1,23 @@
 
 import { useEffect, useRef } from "react";
-import { Sparkles, LoaderCircle } from "lucide-react";
+import {
+  Sparkles,
+  LoaderCircle,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 
 import MessageBubble from "./MessageBubble";
 import ChatInput from "./ChatInput";
-import type { Message } from "../types";
+
+import type { Message, ToolTrace } from "../types";
 
 interface Props {
   messages: Message[];
   loading: boolean;
   error: string;
+  liveTraces: ToolTrace[];
+  activeTool: string;
   onSend: (message: string) => Promise<void>;
 }
 
@@ -20,10 +28,23 @@ const suggestions = [
   "Suggest something for dinner within my budget",
 ];
 
+const toolLabels: Record<string, string> = {
+  search_restaurants: "Searching restaurants",
+  get_menu: "Inspecting restaurant menu",
+  add_to_cart: "Updating your cart",
+  view_cart: "Checking your cart",
+  preview_order: "Validating order preview",
+  place_order: "Placing confirmed order",
+  track_order: "Tracking your order",
+  cancel_order: "Cancelling your order",
+};
+
 export default function ChatPanel({
   messages,
   loading,
   error,
+  liveTraces,
+  activeTool,
   onSend,
 }: Props) {
   const bottom = useRef<HTMLDivElement>(null);
@@ -31,16 +52,26 @@ export default function ChatPanel({
   useEffect(() => {
     bottom.current?.scrollIntoView({
       behavior: "smooth",
+      block: "nearest",
     });
-  }, [messages, loading, error]);
+  }, [
+    messages,
+    loading,
+    error,
+    liveTraces,
+    activeTool,
+  ]);
 
   return (
     <section className="chat-panel">
       <div className="panel-heading">
         <Sparkles size={19} />
+
         <div>
           <h2>Genie assistant</h2>
-          <p>Discover, customize and order through conversation</p>
+          <p>
+            Discover, customize and order through conversation
+          </p>
         </div>
       </div>
 
@@ -68,18 +99,77 @@ export default function ChatPanel({
         )}
 
         {loading && (
-          <div className="thinking">
-            <LoaderCircle size={19} className="spin" />
-            Genie is processing your request...
+          <div className="live-execution">
+            <div className="live-execution-heading">
+              <LoaderCircle
+                size={18}
+                className="spin"
+              />
+              Genie is working
+            </div>
+
+            {liveTraces.map((trace, index) => (
+              <div
+                className="live-tool-row"
+                key={index}
+              >
+                {trace.success ? (
+                  <CheckCircle2
+                    size={17}
+                    className="success-text"
+                  />
+                ) : (
+                  <XCircle
+                    size={17}
+                    className="danger-text"
+                  />
+                )}
+
+                <span>
+                  {toolLabels[trace.tool] || trace.tool}
+                </span>
+
+                <small>
+                  {trace.duration_ms} ms
+                </small>
+              </div>
+            ))}
+
+            {activeTool ? (
+              <div className="live-tool-row">
+                <LoaderCircle
+                  size={17}
+                  className="spin success-text"
+                />
+
+                <span>
+                  {toolLabels[activeTool] || activeTool}
+                  ...
+                </span>
+              </div>
+            ) : (
+              <div className="live-tool-row muted">
+                Processing request...
+              </div>
+            )}
+
+            <p className="live-execution-note">
+              Live execution events from the MCP server
+            </p>
           </div>
         )}
 
-        {error && <div className="error-box">{error}</div>}
+        {error && (
+          <div className="error-box">{error}</div>
+        )}
 
         <div ref={bottom} />
       </div>
 
-      <ChatInput onSend={onSend} loading={loading} />
+      <ChatInput
+        onSend={onSend}
+        loading={loading}
+      />
     </section>
   );
 }

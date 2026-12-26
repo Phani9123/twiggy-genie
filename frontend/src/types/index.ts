@@ -77,3 +77,30 @@ export interface Message {
   latency?: number;
   usage?: Usage;
 }
+
+
+export type StreamEvent =
+  | {
+      type: "start";
+      message: string;
+    }
+  | {
+      type: "tool_start";
+      tool: string;
+      arguments: Record<string, unknown>;
+    }
+  | {
+      type: "tool_result";
+      trace: ToolTrace;
+    }
+  | {
+      type: "final";
+      data: ChatResponse;
+    }
+  | {
+      type: "error";
+      message: string;
+    }
+  | {
+      type: "heartbeat";
+    };

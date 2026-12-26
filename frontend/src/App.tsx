@@ -33,6 +33,8 @@ export default function App() {
           messages={genie.messages}
           loading={genie.loading}
           error={genie.error}
+          liveTraces={genie.liveTraces}
+          activeTool={genie.activeTool}
           onSend={genie.sendMessage}
         />
 

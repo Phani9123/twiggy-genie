@@ -7,38 +7,68 @@ import type {
   Cart,
   Order,
   Message,
+  ToolTrace,
 } from "../types";
 
 export function useGenie() {
   const [token, setToken] = useState("");
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [order, setOrder] = useState<Order | null>(null);
+
+  const [profile, setProfile] =
+    useState<Profile | null>(null);
+
+  const [messages, setMessages] =
+    useState<Message[]>([]);
+
+  const [cart, setCart] =
+    useState<Cart | null>(null);
+
+  const [order, setOrder] =
+    useState<Order | null>(null);
+
   const [loading, setLoading] = useState(false);
+
   const [error, setError] = useState("");
+
+  // Real-time MCP execution state
+  const [liveTraces, setLiveTraces] =
+    useState<ToolTrace[]>([]);
+
+  const [activeTool, setActiveTool] =
+    useState("");
+
   const [awaitingConfirmation, setAwaitingConfirmation] =
     useState(false);
+
   const [awaitingHighTotal, setAwaitingHighTotal] =
     useState(false);
 
+  // Prevent concurrent requests and duplicate submissions
   const busy = useRef(false);
+
+  // ------------------------------------------
+  // Start a new user session
+  // ------------------------------------------
 
   async function startSession(nextProfile: Profile) {
     if (busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError("");
+    setLiveTraces([]);
+    setActiveTool("");
 
     try {
       const result = await api.createSession(nextProfile);
+
       const initialCart = await api.getCart(result.token);
 
       setToken(result.token);
       setProfile(nextProfile);
       setCart(initialCart);
       setOrder(null);
+
       setAwaitingConfirmation(false);
       setAwaitingHighTotal(false);
 
@@ -54,15 +84,23 @@ export function useGenie() {
             `What are you craving today?`,
         },
       ]);
+
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Session failed",
+        err instanceof Error
+          ? err.message
+          : "Session failed",
       );
+
     } finally {
       busy.current = false;
       setLoading(false);
     }
   }
+
+  // ------------------------------------------
+  // Send message using real-time streaming
+  // ------------------------------------------
 
   async function sendMessage(text: string) {
     const message = text.trim();
@@ -70,9 +108,19 @@ export function useGenie() {
     if (!message || !token || busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError("");
 
+    // Clear previous execution state
+    setLiveTraces([]);
+    setActiveTool("");
+
+    // Disable confirmation controls while processing
+    setAwaitingConfirmation(false);
+    setAwaitingHighTotal(false);
+
+    // Display user message immediately
     setMessages((previous) => [
       ...previous,
       {
@@ -83,8 +131,49 @@ export function useGenie() {
     ]);
 
     try {
-      const result = await api.chat(token, message);
+      const result = await api.streamChat(
+        token,
+        message,
+        (event) => {
 
+          // MCP tool execution started
+          if (event.type === "tool_start") {
+            setActiveTool(event.tool);
+          }
+
+          // MCP tool execution completed
+          if (event.type === "tool_result") {
+            setLiveTraces((previous) => [
+              ...previous,
+              event.trace,
+            ]);
+
+            setActiveTool("");
+
+            const toolResult = event.trace.result;
+
+            // Update cart immediately after successful
+            // cart-related MCP operations
+            if (
+              event.trace.success &&
+              (
+                event.trace.tool === "add_to_cart" ||
+                event.trace.tool === "view_cart"
+              ) &&
+              toolResult &&
+              typeof toolResult === "object" &&
+              "items" in toolResult &&
+              "total" in toolResult &&
+              Array.isArray(toolResult.items) &&
+              typeof toolResult.total === "number"
+            ) {
+              setCart(toolResult as unknown as Cart);
+            }
+          }
+        },
+      );
+
+      // Display completed assistant response
       setMessages((previous) => [
         ...previous,
         {
@@ -97,13 +186,23 @@ export function useGenie() {
         },
       ]);
 
+      // Synchronize final cart state
       setCart(result.cart);
-      setAwaitingConfirmation(result.awaiting_confirmation);
-      setAwaitingHighTotal(result.awaiting_high_total);
 
+      // Synchronize confirmation state
+      setAwaitingConfirmation(
+        result.awaiting_confirmation,
+      );
+
+      setAwaitingHighTotal(
+        result.awaiting_high_total,
+      );
+
+      // Update order tracking when an order is placed
       if (result.order) {
         setOrder(result.order);
       }
+
     } catch (err) {
       setAwaitingConfirmation(false);
       setAwaitingHighTotal(false);
@@ -114,16 +213,28 @@ export function useGenie() {
           : "Unable to contact Genie",
       );
 
+      // Recover actual cart state after a failed request
       try {
-        setCart(await api.getCart(token));
+        const latestCart = await api.getCart(token);
+
+        setCart(latestCart);
+
       } catch {
-        // Preserve the last known cart if refresh fails.
+        // Preserve the last known cart if refresh fails
       }
+
     } finally {
       busy.current = false;
+
       setLoading(false);
+      setActiveTool("");
+      setLiveTraces([]);
     }
   }
+
+  // ------------------------------------------
+  // Update or remove cart item quantity
+  // ------------------------------------------
 
   async function changeQuantity(
     dishId: string,
@@ -132,6 +243,7 @@ export function useGenie() {
     if (!token || busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError("");
 
@@ -144,17 +256,27 @@ export function useGenie() {
       );
 
       setCart(updated);
+
+      // Cart changes invalidate the previous preview
       setAwaitingConfirmation(false);
       setAwaitingHighTotal(false);
+
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Cart update failed",
+        err instanceof Error
+          ? err.message
+          : "Cart update failed",
       );
+
     } finally {
       busy.current = false;
       setLoading(false);
     }
   }
+
+  // ------------------------------------------
+  // Reset the current user session
+  // ------------------------------------------
 
   function resetSession() {
     if (busy.current) return;
@@ -165,9 +287,18 @@ export function useGenie() {
     setCart(null);
     setOrder(null);
     setError("");
+
+    setLoading(false);
+    setLiveTraces([]);
+    setActiveTool("");
+
     setAwaitingConfirmation(false);
     setAwaitingHighTotal(false);
   }
+
+  // ------------------------------------------
+  // Expose state and functions to components
+  // ------------------------------------------
 
   return {
     token,
@@ -177,8 +308,16 @@ export function useGenie() {
     order,
     loading,
     error,
+
+    // Streaming state
+    liveTraces,
+    activeTool,
+
+    // Confirmation state
     awaitingConfirmation,
     awaitingHighTotal,
+
+    // Session and commerce actions
     startSession,
     sendMessage,
     changeQuantity,

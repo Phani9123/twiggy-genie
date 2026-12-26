@@ -922,3 +922,66 @@ summary::-webkit-details-marker {
     padding: 12px 14px;
   }
 }
+
+/* Live MCP execution */
+
+:root {
+  color-scheme: dark;
+}
+
+.live-execution {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 12px;
+}
+
+.live-execution-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+
+.live-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-top: 6px;
+  background: var(--surface-raised);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.live-tool-row svg {
+  flex-shrink: 0;
+}
+
+.live-tool-row small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.live-execution-note {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 12px;
+}
+
+.sidebar,
+.chat-messages,
+.trace-details pre {
+  scrollbar-width: thin;
+  scrollbar-color: #304237 transparent;
+}
+
+.message-content {
+  white-space: pre-line;
+}
