@@ -101,7 +101,10 @@ async def main():
             json={},
         )
 
-        assert invalid.status_code == 401
+        assert invalid.status_code == 401, (
+    	    f"Expected 401, received {invalid.status_code}: "
+            f"{invalid.text}"
+        )
 
         print("PASS: Invalid bearer token rejected")
 
