@@ -138,9 +138,8 @@ async def main():
                 item["delivery_eta_minutes"] <= 30
             )
 
-        assert "confirmation_token" not in json.dumps(
-            result
-        )
+        assert "confirmation_token" not in json.dumps(result)
+        assert "confirmation_id" not in json.dumps(result)
 
         print("PASS: Safe order preview")
 

@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 from typing import Literal
 
 
@@ -14,6 +14,6 @@ class PreviewRequest(BaseModel):
 
 
 class PlaceOrderRequest(BaseModel):
-    confirmation_token: str = Field(min_length=1)
+    confirmation_id: str = Field(min_length=1, validation_alias=AliasChoices("confirmation_id", "confirmation_token"))
     confirmed: bool = False
     acknowledge_high_total: bool = False

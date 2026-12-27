@@ -14,6 +14,7 @@ export default function App() {
     return (
       <ProfileSetup
         onStart={genie.startSession}
+        onLogin={genie.loginSession}
         loading={genie.loading}
         error={genie.error}
       />

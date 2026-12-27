@@ -10,6 +10,9 @@ export interface Profile {
   allergens: string[];
   city: string;
   budget: number;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface CartItem {

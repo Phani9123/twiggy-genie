@@ -8,6 +8,7 @@ import httpx
 from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+from mcp_server.client_transport import direct_httpx_client
 
 load_dotenv(encoding="utf-8-sig")
 
@@ -69,7 +70,7 @@ async def call(session, name, arguments=None):
 
 async def main():
 
-    async with httpx.AsyncClient(timeout=20) as client:
+    async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
 
         response = await client.post(
             f"{API_URL}/api/eval/token",
@@ -115,6 +116,7 @@ async def main():
     async with streamablehttp_client(
         MCP_URL,
         headers=headers,
+        httpx_client_factory=direct_httpx_client,
     ) as (read, write, _):
 
         async with ClientSession(read, write) as session:
@@ -130,6 +132,8 @@ async def main():
             }
 
             assert names == EXPECTED_TOOLS
+            assert all(tool.outputSchema for tool in tools.tools)
+            print("PASS: All eight typed output schemas published")
 
             print("PASS: All eight required tools discovered")
 
@@ -207,7 +211,7 @@ async def main():
                 == "AWAITING_CONFIRMATION"
             )
 
-            confirmation = preview["confirmation_token"]
+            confirmation = preview["confirmation_id"]
 
             print("PASS: Order preview generated")
 
@@ -215,7 +219,7 @@ async def main():
                 session,
                 "place_order",
                 {
-                    "confirmation_token": confirmation,
+                    "confirmation_id": confirmation,
                     "confirmed": False,
                 },
             )
@@ -228,7 +232,7 @@ async def main():
                 session,
                 "place_order",
                 {
-                    "confirmation_token": confirmation,
+                    "confirmation_id": confirmation,
                     "confirmed": True,
                 },
             )
@@ -266,7 +270,7 @@ async def main():
                 session,
                 "place_order",
                 {
-                    "confirmation_token": confirmation,
+                    "confirmation_id": confirmation,
                     "confirmed": True,
                 },
             )

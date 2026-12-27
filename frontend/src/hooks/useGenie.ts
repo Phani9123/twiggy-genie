@@ -49,7 +49,20 @@ export function useGenie() {
   // Start a new user session
   // ------------------------------------------
 
-  async function startSession(nextProfile: Profile) {
+  async function startSession(
+    nextProfile: Profile,
+    account?: {email: string; password: string; address: string},
+  ) {
+    return establishSession(() => account
+      ? api.signup(nextProfile, account.email, account.password, account.address)
+      : api.createSession(nextProfile));
+  }
+
+  async function loginSession(email: string, password: string) {
+    return establishSession(() => api.login(email, password));
+  }
+
+  async function establishSession(authenticate: () => Promise<{token: string}>) {
     if (busy.current) return;
 
     busy.current = true;
@@ -60,7 +73,8 @@ export function useGenie() {
     setActiveTool("");
 
     try {
-      const result = await api.createSession(nextProfile);
+      const result = await authenticate();
+      const nextProfile = await api.getProfile(result.token);
 
       const initialCart = await api.getCart(result.token);
 
@@ -281,6 +295,7 @@ export function useGenie() {
   function resetSession() {
     if (busy.current) return;
 
+    if (token) void api.logout(token).catch(() => undefined);
     setToken("");
     setProfile(null);
     setMessages([]);
@@ -319,6 +334,7 @@ export function useGenie() {
 
     // Session and commerce actions
     startSession,
+    loginSession,
     sendMessage,
     changeQuantity,
     resetSession,

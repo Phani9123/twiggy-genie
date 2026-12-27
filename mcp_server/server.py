@@ -7,6 +7,7 @@ from pydantic import Field
 
 from mcp_server.auth import BearerAuthMiddleware
 from mcp_server.client import api_request
+from mcp_server.schemas import SearchResult, MenuResult, CartResult, PreviewResult, OrderResult
 
 
 mcp = FastMCP(
@@ -35,7 +36,7 @@ async def search_restaurants(
     min_spice: Annotated[int, Field(ge=0, le=5)] = 0,
     veg_only: bool = False,
     limit: Annotated[int, Field(ge=1, le=50)] = 10,
-) -> dict:
+) -> SearchResult:
     """
     Search open restaurants and suitable dishes in the
     authenticated user's city.
@@ -61,7 +62,7 @@ async def search_restaurants(
 
 
 @mcp.tool()
-async def get_menu(restaurant_id: str) -> dict:
+async def get_menu(restaurant_id: str) -> MenuResult:
     """
     Retrieve compatible menu items for a restaurant.
     Use the original restaurant ID, such as R001.
@@ -78,7 +79,7 @@ async def add_to_cart(
     dish_id: str,
     quantity: Annotated[int, Field(ge=0, le=50)] = 1,
     operation: Literal["add", "set", "remove"] = "add",
-) -> dict:
+) -> CartResult:
     """
     Add, update or remove a dish from the user's cart.
 
@@ -103,7 +104,7 @@ async def add_to_cart(
 
 
 @mcp.tool()
-async def view_cart() -> dict:
+async def view_cart() -> CartResult:
     """
     View the authenticated user's cart, quantities,
     total cost, remaining budget and estimated delivery.
@@ -118,12 +119,12 @@ async def view_cart() -> dict:
 @mcp.tool()
 async def preview_order(
     acknowledge_high_total: bool = False,
-) -> dict:
+) -> PreviewResult:
     """
     Validate the cart and create an order preview.
 
     Show the preview to the user before placing an order.
-    The confirmation token expires after five minutes.
+    The confirmation ID expires after five minutes.
 
     For totals above INR 2000, obtain separate explicit
     acknowledgement before setting acknowledge_high_total.
@@ -140,10 +141,10 @@ async def preview_order(
 
 @mcp.tool()
 async def place_order(
-    confirmation_token: str,
+    confirmation_id: Annotated[str, Field(min_length=1)],
     confirmed: bool = False,
     acknowledge_high_total: bool = False,
-) -> dict:
+) -> OrderResult:
     """
     Place a previously previewed order.
 
@@ -151,14 +152,14 @@ async def place_order(
     displayed order summary.
 
     Never infer confirmation from the original request.
-    Use the valid confirmation token from preview_order.
+    Use the valid confirmation ID from preview_order.
     """
 
     return await api_request(
         "POST",
         "/api/orders/place",
         body={
-            "confirmation_token": confirmation_token,
+            "confirmation_id": confirmation_id,
             "confirmed": confirmed,
             "acknowledge_high_total": acknowledge_high_total,
         },
@@ -166,7 +167,7 @@ async def place_order(
 
 
 @mcp.tool()
-async def track_order(order_id: str) -> dict:
+async def track_order(order_id: str) -> OrderResult:
     """
     Retrieve the current status of an authenticated
     user's order using its order ID.
@@ -179,7 +180,7 @@ async def track_order(order_id: str) -> dict:
 
 
 @mcp.tool()
-async def cancel_order(order_id: str) -> dict:
+async def cancel_order(order_id: str) -> OrderResult:
     """
     Cancel an order belonging to the authenticated user
     when its current status permits cancellation.

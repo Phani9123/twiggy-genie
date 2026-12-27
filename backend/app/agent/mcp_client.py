@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+from mcp_server.client_transport import direct_httpx_client
 
 load_dotenv(encoding="utf-8-sig")
 
@@ -36,6 +37,7 @@ async def connect_mcp(token: str):
     async with streamablehttp_client(
         MCP_URL,
         headers=headers,
+        httpx_client_factory=direct_httpx_client,
     ) as (read, write, _):
 
         async with ClientSession(
@@ -91,7 +93,7 @@ async def execute_tool(
         if "result" in data:
             return data["result"]
 
-        return data
+        return {key: value for key, value in data.items() if value is not None}
 
     return {
         "success": False,

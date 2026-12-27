@@ -985,3 +985,11 @@ summary::-webkit-details-marker {
 .message-content {
   white-space: pre-line;
 }
+
+
+.auth-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
+.auth-tabs button { flex: 1; justify-content: center; min-width: 86px; }
+.coordinates { margin-top: 12px; }
+.coordinates summary { cursor: pointer; }
+.coordinate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.coordinate-grid input { min-width: 0; width: 100%; }

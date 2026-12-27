@@ -1,6 +1,8 @@
 
 import hashlib
+import hmac
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -39,7 +41,7 @@ def get_current_user(
         hash_token(credentials.credentials)
     )
 
-    if record is None:
+    if record is None or record.created_at < datetime.now(timezone.utc) - timedelta(days=7):
         raise HTTPException(
             status_code=401,
             detail="Invalid bearer token",
@@ -55,3 +57,24 @@ def get_current_user(
         )
 
     return user
+
+PASSWORD_ITERATIONS = 600_000
+
+
+def hash_password(password: str):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, PASSWORD_ITERATIONS)
+    return f"pbkdf2_sha256${PASSWORD_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str):
+    try:
+        algorithm, rounds, salt, digest = stored.split("$")
+        if algorithm != "pbkdf2_sha256" or int(rounds) != PASSWORD_ITERATIONS:
+            return False
+        calculated = hashlib.pbkdf2_hmac(
+            "sha256", password.encode(), bytes.fromhex(salt), int(rounds)
+        )
+        return hmac.compare_digest(calculated, bytes.fromhex(digest))
+    except (TypeError, ValueError):
+        return False

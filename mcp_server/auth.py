@@ -50,7 +50,7 @@ class BearerAuthMiddleware:
         token = token.strip()
 
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
+            async with httpx.AsyncClient(timeout=15, trust_env=False) as client:
                 result = await client.get(
                     f"{API_BASE_URL}/api/profile",
                     headers={

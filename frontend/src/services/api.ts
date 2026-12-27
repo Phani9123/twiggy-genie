@@ -9,7 +9,7 @@ import type {
 
 const API_URL = (
   import.meta.env.VITE_API_BASE_URL ||
-  "http://127.0.0.1:8002"
+  (import.meta.env.PROD ? "" : "http://127.0.0.1:8002")
 ).replace(/\/$/, "");
 
 async function request<T>(
@@ -52,6 +52,26 @@ export const api = {
       method: "POST",
       body: JSON.stringify(profile),
     });
+  },
+
+  signup(profile: Profile, email: string, password: string, address: string) {
+    return request<{ token: string }>("/api/auth/signup", {
+      method: "POST", body: JSON.stringify({profile, email, password, address}),
+    });
+  },
+
+  login(email: string, password: string) {
+    return request<{ token: string }>("/api/auth/login", {
+      method: "POST", body: JSON.stringify({email, password}),
+    });
+  },
+
+  getProfile(token: string) {
+    return request<Profile>("/api/profile", {}, token);
+  },
+
+  logout(token: string) {
+    return request<{success: boolean}>("/api/auth/logout", {method: "POST"}, token);
   },
 
   chat(token: string, message: string) {

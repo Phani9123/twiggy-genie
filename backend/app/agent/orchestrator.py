@@ -62,6 +62,7 @@ def sanitize(value):
             for key, item in value.items()
             if key not in {
                 "confirmation_token",
+                "confirmation_id",
                 "token",
                 "api_key",
                 "authorization",
@@ -270,8 +271,8 @@ async def run_agent(
                     order = await call(
                         "place_order",
                         {
-                            "confirmation_token": (
-                                preview["confirmation_token"]
+                            "confirmation_id": (
+                                preview["confirmation_id"]
                             ),
                             "confirmed": True,
                             "acknowledge_high_total": (

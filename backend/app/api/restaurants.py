@@ -60,20 +60,22 @@ def search_restaurants(
             Restaurant.cuisine.ilike(f"%{cuisine}%")
         )
 
-    restaurants = db.scalars(
-        statement.order_by(Restaurant.rating.desc())
-    ).all()
+    restaurants = db.scalars(statement.order_by(Restaurant.rating.desc())).all()
+    ids = [restaurant.id for restaurant in restaurants]
+    dishes_by_restaurant = {rid: [] for rid in ids}
+    if ids:
+        dishes = db.scalars(select(Dish).where(
+            Dish.restaurant_id.in_(ids),
+            Dish.price <= budget,
+            Dish.spice_level >= min_spice,
+        )).all()
+        for dish in dishes:
+            dishes_by_restaurant[dish.restaurant_id].append(dish)
 
     results = []
 
     for restaurant in restaurants:
-        dishes = db.scalars(
-            select(Dish).where(
-                Dish.restaurant_id == restaurant.id,
-                Dish.price <= budget,
-                Dish.spice_level >= min_spice,
-            )
-        ).all()
+        dishes = dishes_by_restaurant[restaurant.id]
 
         matching = []
 

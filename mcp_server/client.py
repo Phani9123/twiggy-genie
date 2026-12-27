@@ -30,7 +30,7 @@ async def api_request(
         }
 
     try:
-        async with httpx.AsyncClient(timeout=20) as client:
+        async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
             response = await client.request(
                 method=method,
                 url=f"{API_BASE_URL}{path}",
@@ -57,4 +57,6 @@ async def api_request(
             "error": data.get("detail", data),
         }
 
-    return data
+    if not isinstance(data, dict):
+        return {"success": False, "error": "Unexpected commerce response"}
+    return {"success": True, **data}

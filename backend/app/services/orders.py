@@ -77,7 +77,7 @@ def preview_order(db, user, request):
         "status": "AWAITING_CONFIRMATION",
         "cart": cart,
         "total": cart["total"],
-        "confirmation_token": token,
+        "confirmation_id": token,
         "expires_at": expires_at.isoformat(),
         "requires_confirmation": True,
         "message": (
@@ -97,7 +97,7 @@ def place_order(db, user, request):
 
     preview = db.get(
         OrderPreview,
-        hash_token(request.confirmation_token),
+        hash_token(request.confirmation_id),
     )
 
     if preview is None or preview.user_id != user.id:

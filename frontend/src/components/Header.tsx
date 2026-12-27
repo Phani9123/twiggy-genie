@@ -53,7 +53,7 @@ export default function Header({
         onClick={() => {
           if (
             window.confirm(
-              "Start a new session? Your current conversation will be cleared.",
+              "Sign out? Your current conversation will be cleared. Registered users can log in again.",
             )
           ) {
             onReset();
@@ -61,7 +61,7 @@ export default function Header({
         }}
       >
         <Settings2 size={16} />
-        New session
+        Sign out
       </button>
     </header>
   );

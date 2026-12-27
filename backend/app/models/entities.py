@@ -133,3 +133,11 @@ class OrderPreview(Base):
         DateTime(timezone=True)
     )
     used: Mapped[bool] = mapped_column(Boolean, default=False)
+
+class Account(Base):
+    __tablename__ = "accounts"
+
+    email: Mapped[str] = mapped_column(String(254), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    address: Mapped[str] = mapped_column(String(500))
