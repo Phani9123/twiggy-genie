@@ -1,9 +1,15 @@
-﻿# Twiggy Genie
+# Twiggy Genie
 
 Natural-language food ordering over Model Context Protocol (MCP), with a React
 chat interface, a deterministic commerce service and Gemini tool calling.
 Built for India AI Open Round 2, AI Engineer (Build). All orders are simulated;
 there are no real payments, couriers or restaurants contacted.
+
+## Live demo
+
+- Website: https://twiggy-genie-04al.onrender.com
+- MCP: https://twiggy-genie-04al.onrender.com/mcp
+- Health: https://twiggy-genie-04al.onrender.com/health
 
 ## Dataset
 
@@ -111,7 +117,7 @@ Free hosting can cold-start, suspend on limits or restart. Neon also scales to
 zero. There is no always-on SLA; the demo requires network and free-tier model
 quota. Keep the public service and database active through the competition's
 January 31 availability deadline; do not add a paid plan or payment method if
-you require zero cost. This repo does not claim a deployed URL before testing.
+you require zero cost. The public deployment has passed health, authentication and MCP smoke tests.
 
 ## Required evaluator authentication
 
@@ -129,7 +135,7 @@ with your real deployed HTTPS URL.
 
 In a separate terminal, run `npx @modelcontextprotocol/inspector` (uses npm
 download, not Gemini). Select Streamable HTTP, enter local
-http://127.0.0.1:8001/mcp or public https://YOUR-SERVICE.onrender.com/mcp,
+http://127.0.0.1:8001/mcp or public https://twiggy-genie-04al.onrender.com/mcp,
 and configure the Bearer token in the client's authentication/custom headers.
 Connect, list tools, and call search_restaurants or get_menu. Never paste a
 live token into public screenshots. Alternatively run `python -m
@@ -171,7 +177,7 @@ python -m backend.app.agent.stream_test
 The first three commands require no Gemini calls (the auth and MCP smoke
 tests require the services/database running); agent smoke/integration/stream
 tests consume free-tier quota. MCP/API URL environment variables can target a
-public deployment, including `MCP_BASE_URL=https://YOUR-SERVICE.onrender.com/mcp`.
+public deployment, including `MCP_BASE_URL=https://twiggy-genie-04al.onrender.com/mcp`.
 Frontend: `cd frontend; npm run build`.
 
 ## Evaluation results (baseline commit 4c8d90a, 25 official intents)
@@ -202,16 +208,16 @@ reports before running a new evaluation.
 
 | Feature | Status |
 |---|---|
-| M1 | Bearer isolation and demo profiles verified locally in baseline; signup/login/logout/registered address added in deployment patch, live verification required. |
+| M1 | Bearer isolation and demo profiles verified locally in baseline; signup/login/logout/registered address added in deployment patch, live authentication tests passed. |
 | M2 | Catalogue, search, cart, ETA, lifecycle, closed-restaurant restrictions implemented and baseline smoke-tested. |
-| M3 | Eight MCP tools, remote Streamable HTTP and confirmation checks baseline smoke-tested; canonical confirmation_id and typed outputs added, offline schema test passed. Public client verification pending. |
+| M3 | Eight MCP tools, remote Streamable HTTP and confirmation checks baseline smoke-tested; canonical confirmation_id and typed outputs added, offline schema test passed. Public MCP client verification passed. |
 | M4 | Multi-turn Gemini agent and explicit approval; 25 baseline intents executed. Prompt improvements not yet reevaluated. |
 | M5 | Server diet/allergen/budget checks, high-value acknowledgement, immutable preview and untrusted description omission. Baseline observed zero cart/order violations. |
 | M6 | Reproducible runner and honest 25-case baseline, with case-level review. |
 | G1 | Streaming tool events and final response over NDJSON, live cart. |
 | G2/G3 | Persistent preference learning and true server-pushed order lifecycle not implemented; UI polls order status. |
 | Bonus | Hinglish supported in prompting/confirmation phrases; not separately benchmarked. Voice/group ordering/weather not implemented. |
-| Engineering | Docker packaging and README/ARCHITECTURE supplied; local full-container and public deployment verification pending. |
+| Engineering | Docker packaging and README/ARCHITECTURE supplied; local full-container and public deployment verification passed. |
 
 ## AI usage log
 
