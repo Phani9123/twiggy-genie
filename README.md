@@ -1,4 +1,4 @@
-# Twiggy Genie
+﻿# Twiggy Genie
 
 Natural-language food ordering over Model Context Protocol (MCP), with a React
 chat interface, a deterministic commerce service and Gemini tool calling.
@@ -190,8 +190,8 @@ Frontend: `cd frontend; npm run build`.
 | Estimated cost | USD 0, operator-attested unbilled tier; not invoice-verified |
 
 See [evaluation methodology](evals/README.md), [summary](evals/results/summary.md),
-[case decisions](evals/results/report.csv) and [baseline notes](evals/results/BASELINE.md).
-The baseline was run locally using the real Gemini → MCP → Commerce pipeline.
+[case decisions](evals/results/report-reviewed.csv) and [baseline notes](evals/results/BASELINE.md).
+The baseline was run locally using the real Gemini â†’ MCP â†’ Commerce pipeline.
 Manual judgments were AI-assisted, checked against the provided dataset and tool
 traces. Reproduce a new run with the official intents. Raw traces remain local
 to avoid publishing private data; saved aggregate results are from the baseline,
@@ -237,3 +237,4 @@ password reset, advanced rate limiting and distributed chat state are outside
 this prototype. A public free-tier demo can hit quota/cold-start limits.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md).
+

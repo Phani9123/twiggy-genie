@@ -37,3 +37,5 @@ Thumbs.db
 # Raw evaluation traces may contain sensitive user/tool output.
 evals/results/raw.json
 evals/results/raw.tmp
+
+/evals/results/report.csv
